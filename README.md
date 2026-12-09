@@ -6,9 +6,10 @@
 chọn thư mục, tạo tài khoản, cấp quyền, bật máy chủ rồi kết nối từ máy khác bằng FileZilla,
 WinSCP, PuTTY hoặc OpenSSH `sftp`.
 
-[![Video giới thiệu FyleServer, 28 giây](docs/media/fyleserver-intro.webp)](docs/media/fyleserver-intro.mp4)
+![Video giới thiệu FyleServer, 28 giây](docs/media/fyleserver-intro.webp)
 
-Bấm vào hình để xem [video giới thiệu 28 giây có tiếng](docs/media/fyleserver-intro.mp4).
+Hình trên là video giới thiệu 28 giây, phát không tiếng.
+[Tải bản có tiếng (MP4, 3,6 MB)](docs/media/fyleserver-intro.mp4?raw=true).
 
 ![Tổng quan: máy chủ đang chạy và các tệp đang truyền](docs/screenshots/overview.png)
 

@@ -6,10 +6,10 @@
 server: choose folders, create accounts, grant access, start the server, then connect from another
 computer with FileZilla, WinSCP, PuTTY or OpenSSH `sftp`.
 
-[![FyleServer introduction video, 28 seconds](docs/media/fyleserver-intro.webp)](docs/media/fyleserver-intro.mp4)
+![FyleServer introduction video, 28 seconds](docs/media/fyleserver-intro.webp)
 
-Click the preview to watch the [28-second introduction with sound](docs/media/fyleserver-intro.mp4).
-The film is in Vietnamese.
+The preview above is the 28-second introduction film, playing without sound; its text is in
+Vietnamese. [Download it with sound (MP4, 3.6 MB)](docs/media/fyleserver-intro.mp4?raw=true).
 
 ![Overview in English: the server is running](docs/screenshots/english.png)
 

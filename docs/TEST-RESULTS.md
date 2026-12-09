@@ -175,7 +175,7 @@ Những mục dưới đây đã có mã và kịch bản nhưng **chưa đượ
 10. Workflow GitHub Actions, ngày 09/12/2026, trên runner Windows Server:
     - Job kiểm tra đạt: `cargo fmt`, `cargo clippy`, `cargo test`, build giao diện, và máy khách
       thật **139 đạt, 0 lỗi, 6 bỏ qua** (runner không có PuTTY, WinSCP, FileZilla).
-    - Job trình cài đặt: build được trình cài đặt; kịch bản cài/gỡ đạt 14 bước (cài im lặng, tệp
+    - Job trình cài đặt: build được trình cài đặt; kịch bản cài/gỡ đạt 15 bước (cài im lặng, tệp
       trong Program Files, service đăng ký và chạy bằng LocalService, tự khởi động, kênh điều
       khiển, listener tắt sau khi cài, quyền thư mục dữ liệu, host key, không tạo quy tắc tường
       lửa, tạo tài khoản và bật listener, khởi động lại service giữ nguyên host key, tài khoản và
