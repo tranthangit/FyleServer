@@ -1,0 +1,51 @@
+[workspace]
+resolver = "2"
+members = ["crates/shared", "crates/server-core", "crates/server-service", "desktop/src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "PolyForm-Noncommercial-1.0.0"
+publish = false
+authors = ["Tran Thang"]
+repository = "https://github.com/tranthangit/FyleServer"
+
+[workspace.dependencies]
+fyle-shared = { path = "crates/shared" }
+fyle-core = { path = "crates/server-core" }
+
+anyhow = "1"
+argon2 = "0.6"
+clap = { version = "4.6", features = ["derive"] }
+parking_lot = "0.12"
+rand = "0.10"
+rcgen = { version = "0.14.10", default-features = false, features = ["ring", "pem"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+russh = { version = "=0.65.4", default-features = false, features = ["ring", "flate2", "rsa"] }
+russh-sftp = { version = "=4.0.0", features = ["raw-string"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "signal"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["ring", "tls12"] }
+tokio-util = "0.7"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["json", "env-filter"] }
+windows = "0.62"
+x509-parser = { version = "0.18.1", default-features = false }
+windows-service = "0.8.1"
+igd-next = "0.18.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+panic = "unwind"
+
+[profile.dev.package."*"]
+opt-level = 2

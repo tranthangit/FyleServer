@@ -1,0 +1,10 @@
+/target/
+**/node_modules/
+/desktop/dist/
+/desktop/src-tauri/gen/
+/desktop/src-tauri/binaries/
+/.test-data/
+/.dev-data/
+*.log
+.DS_Store
+Thumbs.db

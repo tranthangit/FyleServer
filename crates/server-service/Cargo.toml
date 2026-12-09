@@ -1,0 +1,56 @@
+[package]
+name = "fyle-service"
+description = "Windows Service, listener, IPC và SQLite của FyleServer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "fyle_service"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fyleserver-service"
+path = "src/main.rs"
+
+[dependencies]
+fyle-shared = { workspace = true, features = ["client"] }
+fyle-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+parking_lot.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-appender.workspace = true
+tracing-subscriber.workspace = true
+windows-service.workspace = true
+windows = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    "Win32_Networking_NetworkListManager",
+    "Win32_Networking_WinHttp",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_Pipes",
+    "Win32_System_Services",
+    "Win32_System_Threading",
+] }
+igd-next.workspace = true
+
+[dev-dependencies]
+fyle-core.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+sha2.workspace = true
+tempfile.workspace = true

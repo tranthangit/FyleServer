@@ -1,0 +1,143 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # Thay đổi chỉ ở tài liệu không ảnh hưởng tới sản phẩm.
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: Lint, tests, frontend, real SFTP/FTP/FTPS clients
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Cùng bản Rust với `rust-toolchain.toml`; đổi một nơi thì đổi cả nơi kia.
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.93.0
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Lần chạy lỗi cũng lưu bộ đệm, để lần sửa kế tiếp không phải biên dịch lại từ đầu.
+          cache-on-failure: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - name: cargo fmt
+        run: cargo fmt --all --check
+      - name: cargo clippy
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: cargo test
+        run: cargo test --workspace --locked
+
+      - name: Frontend typecheck and build
+        working-directory: desktop
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm build
+
+      # Chạy service ở chế độ console và kiểm thử bằng các máy khách có sẵn trên runner:
+      # OpenSSH sftp cho SFTP; curl, ftp.exe và ftplib của Python cho FTP/FTPS.
+      # PuTTY psftp, WinSCP và FileZilla không có trên runner nên các bước đó được ghi là SKIP.
+      - name: Real SFTP, FTP and FTPS client tests
+        run: |
+          cargo build --locked -p fyle-service
+          python scripts/real_client_tests.py --exe target/debug/fyleserver-service.exe
+
+  installer:
+    name: Installer build, install/uninstall smoke test
+    runs-on: windows-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.93.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Lần chạy lỗi cũng lưu bộ đệm, để lần sửa kế tiếp không phải biên dịch lại từ đầu.
+          cache-on-failure: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - name: Build NSIS installer (x64)
+        shell: powershell
+        run: ./scripts/build-installer.ps1
+
+      # Runner chạy bằng quyền quản trị nên đây là nơi kiểm chứng tự động các bước cần
+      # nâng quyền: cài, service LocalService, ACL thư mục dữ liệu, khởi động lại, gỡ.
+      - name: Install, transfer, restart service, uninstall
+        shell: powershell
+        run: ./scripts/installer_smoke_test.ps1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FyleServer-installer-x64
+          path: target/release/bundle/nsis/*-setup.exe
+          if-no-files-found: error
+
+  ui-e2e:
+    name: Desktop UI end-to-end (manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    needs: check
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.93.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          # Lần chạy lỗi cũng lưu bộ đệm, để lần sửa kế tiếp không phải biên dịch lại từ đầu.
+          cache-on-failure: true
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: desktop/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+      - name: Build release binaries
+        run: |
+          cargo build --release --locked -p fyle-service
+          cd desktop
+          pnpm install --frozen-lockfile
+          node node_modules/@tauri-apps/cli/tauri.js build --no-bundle -- --locked
+      - name: Drive the real desktop app
+        run: node scripts/ui_e2e.mjs --profile release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-e2e-screenshots
+          path: |
+            .test-data/ui-e2e/*.png
+            .test-data/ui-e2e/results.json

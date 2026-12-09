@@ -1,0 +1,28 @@
+[package]
+name = "fyle-shared"
+description = "Kiểu dữ liệu và hợp đồng IPC dùng chung giữa FyleServer service và desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = []
+# Client Named Pipe dùng chung cho desktop và công cụ dòng lệnh.
+client = ["dep:tokio", "dep:windows"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, optional = true }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, optional = true, features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+] }

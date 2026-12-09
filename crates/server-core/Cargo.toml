@@ -1,0 +1,38 @@
+[package]
+name = "fyle-core"
+description = "Xác thực, chính sách quyền, sandbox hệ thống tệp và xử lý SFTP, FTP/FTPS của FyleServer"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+fyle-shared.workspace = true
+argon2.workspace = true
+parking_lot.workspace = true
+rand.workspace = true
+rcgen.workspace = true
+russh.workspace = true
+russh-sftp.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-rustls.workspace = true
+x509-parser.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    "Wdk_Foundation",
+    "Wdk_Storage_FileSystem",
+    "Win32_Foundation",
+    "Win32_Networking_WinSock",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+] }
+
+[dev-dependencies]
+tempfile.workspace = true

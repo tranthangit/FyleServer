@@ -1,0 +1,5 @@
+# Bản Rust mà mọi kiểm thử đã chạy. CI dùng đúng bản này (.github/workflows/ci.yml).
+# Nâng bản là một việc riêng: chạy lại clippy với `-D warnings` và toàn bộ kiểm thử.
+[toolchain]
+channel = "1.93.0"
+components = ["rustfmt", "clippy"]
