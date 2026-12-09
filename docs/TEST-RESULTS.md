@@ -27,8 +27,8 @@ từ Internet.
 | Từ điển tiếng Anh | `node scripts/i18n_check.mjs` | 597 chuỗi, đủ bản dịch, đúng chỗ trống, không mục thừa |
 | Máy khách SFTP, FTP, FTPS thật | `python scripts/real_client_tests.py --exe <release>` | **156 đạt**, 0 lỗi, 0 bỏ qua |
 | Giao diện thật | `node scripts/ui_e2e.mjs --profile release` | **116 đạt**, 0 lỗi |
-| Trình cài đặt | `scripts/build-installer.ps1` | Build được `FyleServer_0.1.0_x64-setup.exe` (6,7 MB). Chưa chạy cài/gỡ. |
-| Cài / gỡ | `scripts/installer_smoke_test.ps1` | **Chưa chạy** – cần quyền quản trị |
+| Trình cài đặt | `scripts/build-installer.ps1` | Build được `FyleServer_0.1.0_x64-setup.exe` (6,7 MB). |
+| Cài / gỡ | `scripts/installer_smoke_test.ps1` | **23 đạt**, 0 lỗi trên runner Windows Server 2025 của CI. Chưa chạy trên máy phát triển (cần quyền quản trị) |
 | Tuổi phiên bản trong lockfile | Đối chiếu ngày phát hành của các gói mới thêm | Crate mới: `igd-next 0.18.0` (66 ngày), kéo theo `xml-rs 0.8.29` (125 ngày), `xmltree 0.10.3` và `base64 0.22.1` (đều trên một năm). Trước đó: `rsa 0.10.0` (29 ngày), `pkcs1 0.8.0` (35 ngày), `crypto-primes 0.7.2` (180 ngày). `x509-parser 0.18.1` (306 ngày) đã có sẵn trong lockfile, nay được dùng trực tiếp. Gói npm mới: `qrcode-generator 2.0.4`. Không gói nào dưới 7 ngày. `pin-project-lite 0.2.19` vẫn như lần trước (các bản cũ hơn đã bị thu hồi). |
 
 Trình cài đặt: `target\release\bundle\nsis\FyleServer_0.1.0_x64-setup.exe`, SHA-256
@@ -151,13 +151,12 @@ Bản trình cài đặt mới nhất chưa được chạy trên máy này.
 
 Những mục dưới đây đã có mã và kịch bản nhưng **chưa được chạy thật**:
 
-1. Chạy trình cài đặt NSIS: cài mới, cập nhật đè lên bản cũ, gỡ, tùy chọn “Xóa dữ liệu ứng
-   dụng”. `scripts/installer_smoke_test.ps1` và job `installer` trong CI thực hiện các bước này.
-   Việc nâng cấp cơ sở dữ liệu của bản phát hành đầu lên lược đồ hiện tại mới được kiểm bằng
-   `cargo test` trên một cơ sở dữ liệu dựng lại theo lược đồ cũ, chưa phải trên dữ liệu thật của
-   service đang cài.
-2. Vòng đời Windows Service ngoài phần đã quan sát: tự chạy sau khi khởi động lại Windows, khởi
-   động lại service và giữ dữ liệu, tự khởi động lại sau lỗi.
+1. Trình cài đặt NSIS: cài mới và gỡ (không xóa dữ liệu) đã chạy trên runner của CI, xem mục 10.
+   Chưa chạy: cập nhật đè lên bản cũ và tùy chọn “Xóa dữ liệu ứng dụng”. Việc nâng cấp cơ sở dữ
+   liệu của bản phát hành đầu lên lược đồ hiện tại mới được kiểm bằng `cargo test` trên một cơ sở
+   dữ liệu dựng lại theo lược đồ cũ, chưa phải trên dữ liệu thật của service đang cài.
+2. Vòng đời Windows Service: khởi động lại service và giữ dữ liệu đã chạy trên runner của CI.
+   Chưa chạy: tự chạy sau khi khởi động lại Windows, tự khởi động lại sau lỗi.
 3. Ứng dụng desktop đã nâng quyền quản trị một service chạy bằng LocalService; thanh “chế độ chỉ
    đọc” và nút “Mở bằng quyền quản trị”.
 4. Quyền NTFS của LocalService trên thư mục chia sẻ thật và lệnh `icacls` được hướng dẫn; chương
@@ -172,17 +171,19 @@ Những mục dưới đây đã có mã và kịch bản nhưng **chưa đượ
 8. Ổ đĩa đầy; tệp lớn hơn 50 MB; đường dẫn dài hơn 260 ký tự qua máy khách thật (đường dẫn dài
    chỉ được kiểm ở tầng sandbox trong `cargo test`).
 9. Từ chối kết nối kênh điều khiển từ máy khác (`PIPE_REJECT_REMOTE_CLIENTS` và ACL đã được đặt).
-10. Workflow GitHub Actions, ngày 09/12/2026, trên runner Windows Server:
-    - Job kiểm tra đạt: `cargo fmt`, `cargo clippy`, `cargo test`, build giao diện, và máy khách
-      thật **139 đạt, 0 lỗi, 6 bỏ qua** (runner không có PuTTY, WinSCP, FileZilla).
-    - Job trình cài đặt: build được trình cài đặt; kịch bản cài/gỡ đạt 15 bước (cài im lặng, tệp
-      trong Program Files, service đăng ký và chạy bằng LocalService, tự khởi động, kênh điều
-      khiển, listener tắt sau khi cài, quyền thư mục dữ liệu, host key, không tạo quy tắc tường
-      lửa, tạo tài khoản và bật listener, khởi động lại service giữ nguyên host key, tài khoản và
-      cấu hình, đăng nhập lại được) và lỗi 3 bước. Cả ba lỗi nằm ở kịch bản, không ở sản phẩm:
-      lệnh đầu tiên gửi cho `sftp` qua pipeline của Windows PowerShell bị hỏng, và một lỗi được
-      mong đợi của `ctl` làm kịch bản dừng. Kịch bản đã được sửa; các bước truyền tệp qua service
-      đã cài, dừng và khởi động bằng lệnh, và gỡ cài đặt chưa có kết quả trên runner.
+10. Workflow GitHub Actions, ngày 09/12/2026, trên runner Windows Server 2025, cả hai job đều đạt:
+    - Job kiểm tra: `cargo fmt`, `cargo clippy`, `cargo test`, build giao diện, và máy khách thật
+      **139 đạt, 0 lỗi, 6 bỏ qua** (runner không có PuTTY, WinSCP, FileZilla).
+    - Job trình cài đặt: build trình cài đặt rồi chạy `installer_smoke_test.ps1`, **23 bước đều
+      đạt**: cài im lặng, tệp trong Program Files, service đăng ký, tự khởi động và chạy bằng
+      LocalService, kênh điều khiển, listener tắt sau khi cài, quyền thư mục dữ liệu, host key,
+      không tạo quy tắc tường lửa, tạo tài khoản và bật listener, tải lên và tải xuống bằng OpenSSH
+      qua service đã cài (SHA-256 khớp), khởi động lại service giữ nguyên host key, tài khoản, cấu
+      hình và lịch sử, dừng và khởi động bằng lệnh, gỡ im lặng (service và tệp thực thi bị xóa, dữ
+      liệu được giữ).
+    - Hai lần chạy đầu lỗi vì bản Rust của runner và vì chính các kịch bản kiểm thử (bảng mã
+      console, tên thư mục tạm dạng 8.3, pipeline của Windows PowerShell); không lần nào do sản phẩm.
+    - Job giao diện (`ui_e2e.mjs`) chỉ chạy tay và chưa từng chạy trên runner.
 11. FTP/FTPS từ máy khác trong LAN, qua NAT hoặc qua tường lửa khác (dải cổng dữ liệu); mọi máy
     khách FTP đều chạy trên chính máy này.
 12. Windows Explorer làm máy khách FTP; thiết bị thật dùng FTP hoặc FTPS ngầm định như máy quét,

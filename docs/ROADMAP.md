@@ -13,8 +13,8 @@ Trạng thái các việc lớn. Chi tiết kiểm thử và những gì chưa �
 ## Cần người thử
 
 - Kết nối từ một máy khác trong mạng LAN và từ Internet qua router có địa chỉ công cộng.
-- Chạy trên Windows 10 và trên một máy Windows sạch.
-- Cài, nâng cấp và gỡ bằng trình cài đặt.
+- Chạy trên Windows 10 (CI đã cài, truyền tệp và gỡ trên Windows Server 2025).
+- Nâng cấp đè lên bản đang cài bằng trình cài đặt.
 
 ## Dự kiến
 
