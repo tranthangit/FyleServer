@@ -64,13 +64,25 @@ if (-not $Installer) {
     if (-not $latest) { Write-Host 'Chua co trinh cai dat. Chay scripts\build-installer.ps1 truoc.'; exit 2 }
     $Installer = $latest.FullName
 }
+function Invoke-Sftp([string]$commands) {
+    # Dua lenh cho sftp qua mot tep lam stdin va tra ve ma thoat. Khong dung pipeline cua
+    # PowerShell: Windows PowerShell co the chen BOM vao dau luong stdin cua chuong trinh con,
+    # lam hong lenh dau tien. Duong dan trong lenh la tuong doi so voi thu muc lam viec.
+    $file = Join-Path $script:work 'sftp-commands.txt'
+    [System.IO.File]::WriteAllText($file, $commands, (New-Object System.Text.UTF8Encoding($false)))
+    $arguments = $script:sshOptions + 'smoketest@127.0.0.1'
+    $process = Start-Process -FilePath $script:sftp -ArgumentList $arguments -WorkingDirectory $script:work `
+        -RedirectStandardInput $file -NoNewWindow -Wait -PassThru
+    return $process.ExitCode
+}
+
 $sftp = Join-Path $env:SystemRoot 'System32\OpenSSH\sftp.exe'
 if (-not (Test-Path $sftp)) { Write-Host 'Khong tim thay OpenSSH sftp.exe'; exit 2 }
 
 $id = [guid]::NewGuid().ToString('N').Substring(0, 8)
 # Thu muc chia se nam ngoai ho so nguoi dung de tai khoan LocalService truy cap duoc.
 $share = Join-Path $env:SystemDrive "\FyleServerInstallTest-$id"
-# Get-Item: $env:TEMP có thể mang tên rút gọn 8.3 (RUNNER~1), còn service báo tên đầy đủ.
+# Get-Item: $env:TEMP co the mang ten rut gon 8.3 (RUNNER~1), con service bao ten day du.
 $work = Join-Path (Get-Item $env:TEMP).FullName "fyle-install-test-$id"
 $password = "Smoke-$id-Pw1"
 New-Item -ItemType Directory -Force $share, $work | Out-Null
@@ -117,8 +129,7 @@ try {
     $env:DISPLAY = 'fyle'
     $env:FYLE_PW = $password
     $sshOptions = @('-P', "$Port", '-o', 'StrictHostKeyChecking=no', '-o', 'UserKnownHostsFile=NUL', '-o', 'PreferredAuthentications=password', '-o', 'LogLevel=ERROR')
-    $batch = "put `"$upload`" `"smoke test.bin`"`nget `"smoke test.bin`" `"$download`"`nbye`n"
-    $batch | & $sftp @sshOptions 'smoketest@127.0.0.1' | Out-Null
+    Invoke-Sftp "put upload.bin `"smoke test.bin`"`nget `"smoke test.bin`" download.bin`nbye`n" | Out-Null
     $published = Join-Path $share 'smoke test.bin'
     $sameHash = (Test-Path $published) -and (Test-Path $download) -and
         ((Get-FileHash $upload).Hash -eq (Get-FileHash $published).Hash) -and ((Get-FileHash $upload).Hash -eq (Get-FileHash $download).Hash)
@@ -134,11 +145,13 @@ try {
     Check 'khoi dong lai service: fingerprint host key khong doi' ($after.snapshot.status.host_key.fingerprint_sha256 -eq $before.snapshot.status.host_key.fingerprint_sha256)
     Check 'khoi dong lai service: tai khoan va cau hinh duoc giu' (($after.snapshot.accounts.Count -eq 1) -and ($after.snapshot.accounts[0].username -eq 'smoketest') -and ($after.snapshot.status.settings.port -eq $Port))
     Check 'khoi dong lai service: lich su truyen duoc giu' (($historyBefore -ge 2) -and ($historyAfter -eq $historyBefore)) "$historyBefore -> $historyAfter"
-    "ls`nbye`n" | & $sftp @sshOptions 'smoketest@127.0.0.1' | Out-Null
-    Check 'dang nhap lai duoc sau khi khoi dong lai service' ($LASTEXITCODE -eq 0)
+    $loginExit = Invoke-Sftp "ls`nbye`n"
+    Check 'dang nhap lai duoc sau khi khoi dong lai service' ($loginExit -eq 0)
 
     & $serviceExe stop | Out-Null
-    & $serviceExe ctl status 2>&1 | Out-Null
+    # Qua cmd: voi ErrorActionPreference = Stop, Windows PowerShell bien dong stderr dau tien cua
+    # mot chuong trinh thanh loi dung kich ban, trong khi o day loi la dieu duoc mong doi.
+    cmd /c "`"$serviceExe`" ctl status >NUL 2>&1"
     Check 'service dung: cong cu dieu khien bao khong ket noi duoc' ($LASTEXITCODE -ne 0)
     & $serviceExe start | Out-Null
     Check 'khoi dong lai service bang lenh start' ((Get-Service FyleServer).Status -eq 'Running')

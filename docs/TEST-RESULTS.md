@@ -172,12 +172,17 @@ Những mục dưới đây đã có mã và kịch bản nhưng **chưa đượ
 8. Ổ đĩa đầy; tệp lớn hơn 50 MB; đường dẫn dài hơn 260 ký tự qua máy khách thật (đường dẫn dài
    chỉ được kiểm ở tầng sandbox trong `cargo test`).
 9. Từ chối kết nối kênh điều khiển từ máy khác (`PIPE_REJECT_REMOTE_CLIENTS` và ACL đã được đặt).
-10. Workflow GitHub Actions, ngày 09/12/2026: trên runner Windows, `cargo fmt`, `cargo clippy`,
-    `cargo test` và build giao diện đã đạt. Bước máy khách thật trên runner đạt 136, lỗi 3, bỏ qua 6
-    (runner không có PuTTY, WinSCP, FileZilla). Ba lỗi đều do kịch bản so đường dẫn: thư mục tạm
-    của runner mang tên rút gọn 8.3 (`RUNNER~1`) còn service báo tên đầy đủ; kịch bản nay đổi thư
-    mục tạm sang tên đầy đủ. Kết quả sau lần sửa này, và bước build cùng cài/gỡ trình cài đặt trên
-    runner, chưa có tại thời điểm viết.
+10. Workflow GitHub Actions, ngày 09/12/2026, trên runner Windows Server:
+    - Job kiểm tra đạt: `cargo fmt`, `cargo clippy`, `cargo test`, build giao diện, và máy khách
+      thật **139 đạt, 0 lỗi, 6 bỏ qua** (runner không có PuTTY, WinSCP, FileZilla).
+    - Job trình cài đặt: build được trình cài đặt; kịch bản cài/gỡ đạt 14 bước (cài im lặng, tệp
+      trong Program Files, service đăng ký và chạy bằng LocalService, tự khởi động, kênh điều
+      khiển, listener tắt sau khi cài, quyền thư mục dữ liệu, host key, không tạo quy tắc tường
+      lửa, tạo tài khoản và bật listener, khởi động lại service giữ nguyên host key, tài khoản và
+      cấu hình, đăng nhập lại được) và lỗi 3 bước. Cả ba lỗi nằm ở kịch bản, không ở sản phẩm:
+      lệnh đầu tiên gửi cho `sftp` qua pipeline của Windows PowerShell bị hỏng, và một lỗi được
+      mong đợi của `ctl` làm kịch bản dừng. Kịch bản đã được sửa; các bước truyền tệp qua service
+      đã cài, dừng và khởi động bằng lệnh, và gỡ cài đặt chưa có kết quả trên runner.
 11. FTP/FTPS từ máy khác trong LAN, qua NAT hoặc qua tường lửa khác (dải cổng dữ liệu); mọi máy
     khách FTP đều chạy trên chính máy này.
 12. Windows Explorer làm máy khách FTP; thiết bị thật dùng FTP hoặc FTPS ngầm định như máy quét,

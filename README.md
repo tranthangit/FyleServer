@@ -1,8 +1,14 @@
 # FyleServer
 
+**Tiếng Việt** | [English](README.en.md)
+
 **SFTP, FTPS & FTP Server for Windows.** FyleServer biến một máy Windows thành máy chủ truyền tệp:
 chọn thư mục, tạo tài khoản, cấp quyền, bật máy chủ rồi kết nối từ máy khác bằng FileZilla,
 WinSCP, PuTTY hoặc OpenSSH `sftp`.
+
+[![Video giới thiệu FyleServer, 28 giây](docs/media/fyleserver-intro.webp)](docs/media/fyleserver-intro.mp4)
+
+Bấm vào hình để xem [video giới thiệu 28 giây có tiếng](docs/media/fyleserver-intro.mp4).
 
 ![Tổng quan: máy chủ đang chạy và các tệp đang truyền](docs/screenshots/overview.png)
 
@@ -111,7 +117,7 @@ diện trong trình duyệt với **dữ liệu mẫu** để xem trước bố 
 powershell -ExecutionPolicy Bypass -File scripts\build-installer.ps1
 ```
 
-Kết quả: `target\release\bundle\nsis\FyleServer_0.1.0_x64-setup.exe` (khoảng 5 MB), gồm
+Kết quả: `target\release\bundle\nsis\FyleServer_0.1.0_x64-setup.exe` (khoảng 7 MB), gồm
 `FyleServer.exe` và `fyleserver-service.exe`. Lần đầu chạy, Tauri tự tải bộ công cụ NSIS.
 
 ## Cài đặt và gỡ
@@ -443,3 +449,7 @@ dùng, sửa và chia sẻ lại cho mục đích **phi thương mại**. Dùng 
 riêng từ tác giả.
 
 Copyright (c) 2026 Tran Thang.
+
+Video giới thiệu dùng bản nhạc “Talent in the Air” của Mixkit theo
+[Mixkit Stock Music Free License](https://mixkit.co/license/#musicFree); giấy phép trên không áp dụng
+cho bản nhạc này.

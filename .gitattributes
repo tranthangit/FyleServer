@@ -16,3 +16,5 @@
 *.ico binary
 *.icns binary
 *.sh text eol=lf
+*.mp4 binary
+*.webp binary
